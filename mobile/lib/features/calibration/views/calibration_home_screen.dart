@@ -16,6 +16,13 @@ class CalibrationHomeScreen extends ConsumerWidget {
     final asyncZones = ref.watch(zonesProvider);
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Назад',
+          onPressed: () => context.canPop()
+              ? context.pop()
+              : context.go(AppRoutes.scan),
+        ),
         title: const Text('Калибровка зон'),
         actions: <Widget>[
           IconButton(

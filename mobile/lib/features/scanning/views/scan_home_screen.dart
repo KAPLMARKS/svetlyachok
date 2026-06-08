@@ -190,7 +190,7 @@ class _AppDrawer extends ConsumerWidget {
                 title: const Text('Калибровка зон'),
                 onTap: () {
                   Navigator.pop(context);
-                  context.go(AppRoutes.adminCalibration);
+                  context.push(AppRoutes.adminCalibration);
                 },
               ),
             const Divider(),

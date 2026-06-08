@@ -43,8 +43,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 leading: const Icon(Icons.person_outline),
                 title: Text(user.fullName),
                 subtitle: Text(user.email),
-                trailing: Chip(
-                  label: Text(user.isAdmin ? 'admin' : 'employee'),
+                trailing: Text(
+                  user.isAdmin ? 'admin' : 'employee',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               ),
             const Divider(),
@@ -57,10 +60,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 '${sync.lastSyncAt != null ? "\nПоследняя: ${sync.lastSyncAt}" : ""}',
               ),
               isThreeLine: true,
-              trailing: FilledButton(
-                onPressed: sync.isSyncing
-                    ? null
-                    : () {
+              // ВАЖНО: trailing у ListTile должен иметь фиксированный размер.
+              // FilledButton (intrinsic-width Material-кнопка) внутри trailing
+              // ломал лэйаут и приводил к пустому экрану настроек, поэтому
+              // используем IconButton фиксированного размера.
+              trailing: sync.isSyncing
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : IconButton(
+                      icon: const Icon(Icons.sync),
+                      tooltip: 'Синхронизировать сейчас',
+                      onPressed: () {
                         AppLogger.instance.i(
                           '[settings.syncNow] manual triggered',
                         );
@@ -68,14 +81,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             .read(syncStatusViewModelProvider.notifier)
                             .syncNow();
                       },
-                child: sync.isSyncing
-                    ? const SizedBox(
-                        height: 16,
-                        width: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Сейчас'),
-              ),
+                    ),
             ),
             const Divider(),
             const ListTile(
